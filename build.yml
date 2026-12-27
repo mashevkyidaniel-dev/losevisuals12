@@ -1,0 +1,24 @@
+      - name: Fix Java errors
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+
+          p = Path("src/main/java/visuals/Visuals.java")
+          s = p.read_text(encoding="utf-8")
+
+          old = "InputConstants.getKey(code, 0).getDisplayName().getString()"
+          if old not in s:
+              raise SystemExit("Не найдена строка InputConstants.getKey")
+
+          s = s.replace(old, '"KEY " + code')
+
+          pattern = r'(?m)^(\s*)(?:(?:private|protected)\s+)?static\s+boolean\s+animations\b'
+          s, count = re.subn(pattern, r'\1public static boolean animations', s, count=1)
+
+          if count == 0:
+              raise SystemExit("Не найдено объявление animations")
+
+          p.write_text(s, encoding="utf-8")
+          print("Исправления применены")
+          PY
